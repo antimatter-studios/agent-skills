@@ -14,6 +14,8 @@ Turn N overlapping issues and their PRs into a small set of **replacement issues
 
 Nothing is lost: every source record is migrated verbatim and every source commit is ported. Nothing is closed until the replacements are published and verified.
 
+**End state:** ONE final set of replacement issues and PRs, built on the new branches. Every other open issue and PR in scope is closed as superseded. Being broad, old or "a separate finding" is not a reason to stay open: its requirements move into a replacement's AC or `-SRC-nn` items. The only items left open are the ones named in rule 6 (merge queue), rule 7 (external authors), and items the owner explicitly keeps. If you truly cannot place an item, raise it as an owner decision with a proposed home; never leave it open silently.
+
 ## Args
 
 - `<repo>`: `owner/name`. Required. Work in that repo's local clone.
@@ -68,7 +70,23 @@ Verify every group before acting:
 
 Split any group whose members would need contradictory fixes. Leave unrelated issues alone: consolidation is not a reason to sweep everything.
 
-Aim for few groups, roughly 3–10 per repo. Each group becomes one replacement issue and one replacement PR. Dependent groups form a stack.
+Aim for few groups, roughly 3–15 per repo, covering EVERY in-scope issue and PR. Each group becomes one replacement issue. A group with code to port, or a fix to write, also gets one replacement branch and PR. A group whose remaining work has no code yet gets the issue with AC and "no branch until work starts". Dependent groups form a stack.
+
+## Step 2b: Synthesis pass (rewrite and consolidate)
+
+Grouping alone produces piles of pasted sources. Go through every group again and write its replacement issue as a fresh, coherent specification:
+- **One Outcome** for the whole group.
+- **One deduplicated set of AC.** Merge requirements that say the same thing. Keep a requirement separate only when its wording or threshold really differs.
+- **Contradictions** between sources: flag them as owner decisions. Never pick one silently.
+- **Stale claims** (already fixed on the base, superseded designs): mark them stale and cite the evidence (commit, test, CI run). Do not carry them as live AC.
+
+The issue body must stand on its own: a reader never needs the sources. The sources are still migrated verbatim, as comments, for provenance (step 4).
+
+Then check across groups:
+- No requirement lives in two replacement issues.
+- No requirement from any source is lost.
+
+Put a **coverage table** in the plan: source issue or PR → replacement issue → the AC or `-SRC-nn` IDs that carry each of its requirements. Every in-scope source must appear in it.
 
 ## Step 3: Plan document, then owner approval
 
@@ -78,7 +96,9 @@ Write `$RUN/plan.md` with, per group:
 - **Source issues** it absorbs, and **source PRs** whose commits it carries, with head SHAs.
 - **Replacement branch name** and its base: `--base` or the previous replacement.
 - **Port method** per source PR (see step 5) and expected conflicts.
-- **What stays open and why**: external PRs, items needing the owner, out-of-scope issues.
+- **What stays open and why**: only items under rules 6 and 7, or kept by the owner. Each one is named with its reason.
+- **The coverage table** from step 2b.
+- **Publication constraints**: if the repo allows only one open PR at a time, create all issues and push all branches together, open the PRs one at a time bottom-up, and retire the originals after the last replacement PR has opened. Record this in the plan as the owner-approved exception to step 7.
 - **PR title type** per the repo's release rules: `fix:` / `feat:` / `chore:` …
 
 Show the plan to the owner and **stop until they approve**. With `--plan-only`, stop here permanently.
@@ -177,3 +197,5 @@ Report to the owner briefly: the replacement issues and PRs, what still needs ev
 - **Coverage or test counts quietly lower after the port.** Compare against the step-1 baseline every time.
 - **Restacking every layer when a lower one moves.** It burns CI. Push a layer only to fix its own failure.
 - **Two runs writing the same files.** Each run gets its own `$RUN` folder named by owner, repo, date and slug.
+- **A "consolidation" that leaves most issues open.** One run turned 48 issues into 7 replacements and left about 40 open as "broad trackers" or "separate findings". The end state is one final set: everything in scope is placed, or raised as an owner decision.
+- **Replacement issues that are only pasted sources.** Run the step 2b synthesis pass, so each body stands on its own.
