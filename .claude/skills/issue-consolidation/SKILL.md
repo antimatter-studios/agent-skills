@@ -86,7 +86,11 @@ Then check across groups:
 - No requirement lives in two replacement issues.
 - No requirement from any source is lost.
 
-Put a **coverage table** in the plan: source issue or PR → replacement issue → the AC or `-SRC-nn` IDs that carry each of its requirements. Every in-scope source must appear in it.
+Put a **coverage table** in the plan, at REQUIREMENT level, not issue level:
+- For every source, list every checkbox, AC, stated finding or measurement, open question, and decision, including those recorded in its **comments**. Map each one to the replacement issue and the AC or `-SRC-nn` ID that carries it, or mark it "stale (evidence: …)".
+- End with totals: sources N, requirements inventoried M, mapped to live IDs X, stale Y, unplaced (owner decisions) Z. M must equal X + Y + Z.
+
+Step 4's migration covers each source's body AND every comment. Before any source is closed, each migrated record is re-fetched and hash-verified.
 
 ## Step 3: Plan document, then owner approval
 
