@@ -7,3 +7,8 @@
 # One always-run job, so a check by this name always reports.
 [checks]
 	required = CI
+
+# `latest` names the highest stable release; float-latest.sh moves it, and only a
+# person runs that (see the github-guard README, "Floating `latest`").
+[guards]
+	float-latest = true

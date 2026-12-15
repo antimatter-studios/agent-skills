@@ -103,6 +103,7 @@ so there is no parser to install):
 	push-up-to-date = true       # default: require a current base before pushing
 	block-merge-commits = true
 	no-push-to-main = auto       # retain its existing self-gating
+	float-latest = true          # default false: float-latest.sh moves `latest` (below)
 [checks]
 	required = CI                # repeat the key for more checks; `none` = require none
 	strict = false               # with a merge queue: don't require PRs to be up to date
@@ -225,6 +226,42 @@ checkout needs no copy of the guard:
           tag: ${{ github.ref_name }}
       - run: gh release create "$TAG" --notes-file '${{ steps.notes.outputs.file }}'
 ```
+
+### Floating `latest`
+
+A consumer that pins `latest` (an action at `@latest`, a sibling cloned at
+`latest`) gets whatever that tag names, so it must name the newest release.
+`float-latest.sh` keeps it on the highest stable version tag **on the remote**,
+`vMAJOR.MINOR.PATCH` compared as versions (`v0.10.0` is above `v0.9.0`); a
+release candidate or any other name never counts. It is off until the repo opts in:
+
+```ini
+[guards]
+	float-latest = true          # default false
+```
+
+```sh
+bash .claude/skills/github-guard/float-latest.sh            # move latest, after pushing a release tag
+bash .claude/skills/github-guard/float-latest.sh --check    # read-only: exit 1 while latest is wrong
+```
+
+Only a person moves the tag, with their own credentials; the move takes a lease on
+the value it read, so a concurrent move fails instead of being overwritten. CI
+only checks, so a pipeline never needs write access to tags:
+
+```yaml
+  latest:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@<sha>
+      - uses: actions/checkout@<sha>
+        with: { repository: antimatter-studios/agent-skills, path: agent-skills }
+      - run: bash agent-skills/.claude/skills/github-guard/float-latest.sh --check
+```
+
+Both modes exit 0 with a notice while the switch is off, so the job is safe to add
+before the repo opts in.
 
 ### Self-hosting (this repo)
 
